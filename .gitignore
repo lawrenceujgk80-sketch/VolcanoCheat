@@ -1,0 +1,6 @@
+out/
+*.user
+*.suo
+.vs/
+bin/
+obj/
