@@ -90,6 +90,16 @@ $csc='C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 - 物品页直接读 `ItemSys.ownItems`（`Dictionary<int,int>`）和 `ownFurnitures` 显示持有数；家具走实例方法 `ItemSys.AddFurniture(Item)`。
 - 好感度读 `DataSys.Instan.dataCfg.people` 里 `isNpc` 为真的 `Person`，写 `favor` 和 `relationLevel`。
 
+## 免责声明
+
+- 本项目仅供学习、研究与个人单机娱乐使用，请在你自己拥有的游戏与存档上使用。
+- 与《火山的女儿》开发团队 EggHatcher 及任何官方发行方无关，未获其认可或授权。
+- 使用前请自行备份存档（`%USERPROFILE%\AppData\LocalLow\EggHatcher\VolcanoPrincess`）。因使用本工具造成的存档损坏、数据丢失、成就异常或其他任何后果，由使用者自行承担。
+- 风险功能（游戏加速、跳回合、年龄/学年跳转、指定结局、战斗实时修改等）可能让剧情错乱、卡死或存档异常，用前务必备份。
+- 请勿用于商业用途或二次分发牟利；转载或引用请注明出处并保留本仓库链接。
+- 本工具不联网、不收集任何个人数据、不上传存档。
+- 若官方认为本项目侵犯了其合法权益，请联系删除。
+
 ## 许可
 
 MIT
