@@ -1,9 +1,10 @@
-# 编译 VolcanoCheat.dll
-# 用法： .\build.ps1 -GameDir "D:\SteamLibrary\steamapps\common\VolcanoPrincess" -BepInExCore "D:\path\to\BepInEx\core"
-param(
-    [string]$GameDir = "D:\SteamLibrary\steamapps\common\VolcanoPrincess",
-    [string]$BepInExCore = "$PSScriptRoot\bepinex\core"
+﻿param(
+    [string]$GameDir = "",
+    [string]$BepInExCore = ""
 )
+$ErrorActionPreference = "Stop"
+if (!$GameDir) { throw "Specify -GameDir pointing to VolcanoPrincess" }
+if (!$BepInExCore) { $BepInExCore = Join-Path $GameDir "BepInEx\core" }
 $m = Join-Path $GameDir "VolcanoPrincess_Data\Managed"
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $out = Join-Path $PSScriptRoot "out"
@@ -17,8 +18,8 @@ $refs = @(
     "$m\UnityEngine.TextRenderingModule.dll",
     "$m\UnityEngine.dll"
 )
-$args2 = @('/nologo', '/target:library', '/platform:x64', '/optimize+', "/out:$out\VolcanoCheat.dll")
+$args2 = @('/nologo', '/codepage:65001', '/checked+', '/target:library', '/platform:x64', '/optimize+', "/out:$out\VolcanoCheat.dll")
 foreach ($r in $refs) { $args2 += "/r:$r" }
-$args2 += (Join-Path $PSScriptRoot "src\VolcanoCheat.cs")
+$args2 += @(Get-ChildItem -LiteralPath "$PSScriptRoot\src" -Filter "*.cs" -File | ForEach-Object FullName)
 & $csc @args2
-if ($LASTEXITCODE -eq 0) { Write-Host "built: $out\VolcanoCheat.dll" }
+if ($LASTEXITCODE -eq 0) { Write-Host "built: $out\VolcanoCheat.dll" } else { throw "Compiler failed" }

@@ -1,0 +1,280 @@
+using System;
+using System.Linq;
+using System.IO;
+using System.Drawing;
+using System.Drawing.Text;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Collections.Generic;
+using BepInEx;
+using UnityEngine;
+namespace UnityEngine {
+    public class Transform {
+        public Transform gameObject {get{return this;}}
+        public bool activeInHierarchy=false;
+        public Transform Find(string name) {return this;}
+    }
+    public enum KeyCode {None, Escape, F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,K,Home,Mouse0}
+    public static class GUI {public static string GetNameOfFocusedControl(){return "";}}
+    public static class GUIUtility {public static int keyboardControl;}
+    public static class Time {public static float timeScale=1,unscaledTime=0;}
+    public static class Mathf {public static int Clamp(int a,int b,int c){return Math.Max(b,Math.Min(a,c));}}
+    public static class PlayerPrefs {public static void SetInt(string a,int b){}}
+    public static class Application {public static string persistentDataPath,version="2.03.10";}
+    public static class Input {public static bool GetKeyDown(KeyCode k){return false;}}
+}
+namespace BepInEx {
+    public class BepInPlugin:Attribute {public BepInPlugin(string a,string b,string c){}}
+    public class BaseUnityPlugin {
+        public ConfigFile Config=new ConfigFile();
+        public void Destroy(object obj){}
+    }
+    public static class Logger {
+        public static void LogInfo(object s){}
+        public static void LogWarning(object o){Console.WriteLine("LOG "+o.ToString().Split('\n')[0]);}
+    }
+    public static class Paths {public static string PluginPath;}
+    public class ConfigFile {
+        public Configuration.ConfigEntry<T> Bind<T>(string a,string b,T c){return new Configuration.ConfigEntry<T>{Value=c};}
+    }
+}
+namespace BepInEx.Configuration {public class ConfigEntry<T>{public T Value;}}
+class Person {
+    public string chName;
+    public bool isNpc=true;
+    public int favor,lover;
+    public bool[] sendGiftBools=new bool[2],haveSentFavItems=new bool[4];
+    public void AddFavor(int d,bool b,bool c) {favor+=d;}
+}
+class Item { public int index,type,uiType; public string chName,des,data; }
+class DataConfig { public Person[] people; public Item[] items; }
+enum BillType {otherIncome}
+class DataSys {
+    public static DataSys Instan=new DataSys();
+    public DataConfig dataCfg=new DataConfig();
+    public int turn=36,coin=12860,maxEnergy=15;
+    public static int energy=12;
+    public static int Coin(){return Instan.coin;}
+    public static void AddCoin(BillType t,int num,bool a,bool b){Instan.coin+=num;}
+    public static void AddEnergy(int n){energy+=n;}
+    public static void AddMaxEnergy(int n){Instan.maxEnergy+=n;}
+}
+class Constant {public static int totalTurn=72;}
+class UiSys {
+    public static UiSys Instan=new UiSys();
+    public Transform[] uiTrans=Enumerable.Range(0,50).Select(i=>new Transform()).ToArray();
+    public static void UpdateTimeUI(){}
+}
+class DauSys {
+    public static DauSys Instan=new DauSys();
+    public int[] nature={1360,1086,1242,950},inAttri={206,178,285};
+    public int motivation=86,inspiration=73,favor=320,talentPoint=56;
+    public static int mood=92,fame=1650,dark=5;
+    public static bool upset=false;
+    public static int Mood(){return mood;}
+    public static int Fame(){return fame;}
+    public static int Darkness(){return dark;}
+    public static void AddNature(int t,int d,bool b){Instan.nature[t]+=upset?d/2:d;}
+    public static void AddInAttri(int t,int d,bool b){Instan.inAttri[t]+=d;}
+    public static void AddMotivation(int d){Instan.motivation+=d;}
+    public static void AddInspiration(int d){Instan.inspiration+=d;}
+    public static void AddMood(int d){mood=Math.Min(100,mood+d);}
+    public static void AddFame(int d,bool b){fame+=d;}
+    public static void AddDarkness(int d){dark+=d;}
+    public static void AddTalentPoint(int d){Instan.talentPoint+=d;}
+    public void AddFavor(int d){favor+=d;}
+}
+class ItemSys {
+    public static ItemSys Instan=new ItemSys();
+    public Dictionary<int,int> ownItems=new Dictionary<int,int>();
+    public List<int> ownFurnitures=new List<int>(),ownRecipes=new List<int>();
+    public int cookingLevel=0,cookingExp=0;
+    public static int fail=-1;
+    public static void AddItem(int id,int n,bool a,bool equip){
+        if(fail==id || equip) throw new Exception("injected");
+        int old; Instan.ownItems.TryGetValue(id,out old);
+        if(old+n>0) Instan.ownItems[id]=old+n;
+        else Instan.ownItems.Remove(id);
+    }
+    public void AddFurniture(Item it){ownFurnitures.Add(it.index);}
+    public static void AddRecipe(int i){Instan.ownRecipes.Add(i);}
+}
+namespace VPCheat {
+ public partial class Plugin {
+    int _lastWidth;
+    object font=null;
+    class Dummy {public object normal {get {return this;}}}
+    Dictionary<int,dynamic> _tiles=new Dictionary<int,dynamic>();
+    Dictionary<int,object> _icons=new Dictionary<int,object>();
+
+    Graphics g;
+    int hits;
+    Bitmap frame;
+    Color C(int n){return Color.FromArgb(255,(n>>16)&255,(n>>8)&255,n&255);}
+    void Tile(int x,int y,int w,int h,int col,int line=0){
+        if(w<1||h<1)return;
+        if(w<14||h<14){using(var brush=new SolidBrush(C(col)))g.FillRectangle(brush,x,y,w,h);return;}
+        using(var path=new GraphicsPath()){
+            int d=12;
+            path.AddArc(x,y,d,d,180,90);path.AddArc(x+w-d-1,y,d,d,270,90);
+            path.AddArc(x+w-d-1,y+h-d-1,d,d,0,90);path.AddArc(x,y+h-d-1,d,d,90,90);path.CloseFigure();
+            using(var brush=new SolidBrush(C(col)))g.FillPath(brush,path);
+            if(line!=0)using(var p=new Pen(C(line)))g.DrawPath(p,path);
+        }
+    }
+    void Glyph(int x,int y,int size,int idx,int col){
+        foreach(string l in Symbols[idx].Split('|')){
+            var nums=l.Split(' ').Select(float.Parse).ToArray();
+            var a=new PointF[nums.Length/2];
+            for(int i=0;i<a.Length;i++)a[i]=new PointF(x+size*nums[i*2]/24,y+size*nums[i*2+1]/24);
+            using(var p=new Pen(C(col),size*1.9f/24)){p.LineJoin=LineJoin.Round;p.StartCap=p.EndCap=LineCap.Round;g.DrawLines(p,a);}
+        }
+    }
+    int WidthOf(string text,int s){using(var font=new Font("Microsoft YaHei UI",s,FontStyle.Regular,GraphicsUnit.Pixel))return (int)Math.Ceiling(g.MeasureString(text,font,1000,StringFormat.GenericTypographic).Width);}
+    void Txt(int x,int y,int w,int h,string text,int size,int col,int align=0,bool bold=false,bool wrap=false){
+        if(string.IsNullOrEmpty(text))return;
+        using(var b=new SolidBrush(C(col)))using(var sf=new StringFormat(StringFormat.GenericTypographic)){
+            sf.Alignment=align==1?StringAlignment.Center:align==2?StringAlignment.Far:StringAlignment.Near;
+            sf.LineAlignment=StringAlignment.Center;
+            if(!wrap)sf.FormatFlags|=StringFormatFlags.NoWrap;
+            while(true){
+                using(var f=new Font("Microsoft YaHei UI",size,bold?FontStyle.Bold:FontStyle.Regular,GraphicsUnit.Pixel)){
+                    var measured=g.MeasureString(text,f,wrap?w:2000,sf);
+                    if(measured.Width>w+.5f||measured.Height>h+1){
+                        if(size>11){size--;continue;}
+                        Console.WriteLine("TEXT CHECK "+text);
+                    }
+                    g.DrawString(text,f,b,new RectangleF(x,y,w,h),sf);
+                    break;
+                }
+            }
+        }
+    }
+    bool Hover(int x,int y,int w,int h){return false;}
+    List<Rectangle> buttons=new List<Rectangle>();
+    bool Hit(int x,int y,int w,int h,bool enabled){
+        var r=new Rectangle(x,y,w,h);
+        if(x<0||y<0||x+w>W||y+h>H||buttons.Any(b=>b.IntersectsWith(r)))throw new Exception("bounds "+r);
+        buttons.Add(r);hits++;return false;
+    }
+    string Field(int x,int y,int w,int h,string v,string id){Hit(x,y,w,h,true);Txt(x+5,y,w-10,h,v,14,Text);return v;}
+    bool Focused(string id){return false;}
+    void DragTitle(){}
+
+    // widgets
+
+    int tests;
+    void Check(bool ok,string test) { if(!ok) throw new Exception(test+" / "+status); tests++; }
+    void Reject(Action a,string t) {bool rejected=false;try{a();}catch(Exception){rejected=true;}Check(rejected,t);}
+    void Render(int i,string msg)
+    {
+        buttons.Clear(); status=msg;
+        frame=new Bitmap(W*2,H*2);
+        using(g=Graphics.FromImage(frame)) {
+            g.ScaleTransform(2,2); g.SmoothingMode=SmoothingMode.AntiAlias; g.TextRenderingHint=TextRenderingHint.AntiAliasGridFit;
+            g.Clear(C(Paper));
+            DrawWindow(0);
+            Check(status==msg,"draw "+i);
+        }
+        frame.Save("./"+i+".png",ImageFormat.Png);
+        frame.Dispose();
+    }
+    void Tests()
+    {
+        string box=Path.GetFullPath("scratch-"+Guid.NewGuid().ToString("N"));
+        Paths.PluginPath=Path.Combine(box,"plugins"); Application.persistentDataPath=Path.Combine(box,"game");
+        Directory.CreateDirectory(SaveDir);
+        var cfg=DataSys.Instan.dataCfg;
+        // Only synthetic data is used. Keep the first few entries non-furniture.
+        cfg.items=new Item[546];
+        for(int id=1;id<cfg.items.Length;id++) {
+            int type=id==1?3:id==25?38:1+(id%39);
+            cfg.items[id]=new Item{index=id,type=type,uiType=2,chName=id==1?"测试花朵":"物品 "+id,des="示例",data="17"};
+            if(id%3!=0)ItemSys.Instan.ownItems[id]=id%17+3;
+        }
+        string[] names={"妮娜","朗","肯尼斯","贝丝","泽","莫娜"};
+        cfg.people=Enumerable.Range(0,52).Select(i=>new Person{chName=i<6?names[i]:"角色 "+i,favor=new[]{680,495,860,305,750,538}[i%6],lover=20+i*8}).ToArray();
+        Awake();Refresh();
+        Check(_lastWidth==0 && ready && Entries().Count>300,"load");
+        Console.WriteLine(Entries().Count+" items / "+categories.Count+" categories");
+        string[] foot={"选择一项属性即可调整数值","按当前筛选跨页操作   ·   每种物品最多可撤销 20 步","选择角色调整好感、剧情与送礼记录","请在独立存档中尝试进阶功能","已校验并备份  12 个存档文件","快捷键已保存"};
+        for(int i=0;i<6;i++) {
+            UiSys.Instan.uiTrans[49].activeInHierarchy=(i==4);
+            Refresh();Switch(i);
+            if(i==4) {
+                new[]{"12/26  19:28","12/27  12:26","空槽","12/27  15:38","空槽","12/26  20:45","空槽","空槽"}.CopyTo(slots,0);
+                backups.AddRange(new[]{"20261227_183400_000_手动_135ead","20261227_132400_000_复制前_27c5ae","20261226_174901_000_首次修改_9b74c5"});
+            }
+            Render(i,foot[i]);
+        }
+        UiSys.Instan.uiTrans[49].activeInHierarchy=true;Refresh();
+        Check(!ready && atTitle,"title locked");
+        int coins=Value(7); Shortcut(5);Check(coins==Value(7),"hotkey blocked");
+        UiSys.Instan.uiTrans[49].activeInHierarchy=false;Refresh();Check(ready && !atTitle,"title exit");
+        Switch(1); category=38; catPage=categories.IndexOf(38)/8; ItemSys.Instan.ownFurnitures.Add(25); Render(6,"家具按有无管理"); category=-1; ItemSys.Instan.ownFurnitures.Clear();
+        AskPack(); Render(7,"确认前不会修改物品"); pending=null;
+        Console.WriteLine(hits+" control rectangles OK");
+        Check(ParseKeys(defaults)[3]==KeyCode.F2,"F2");
+        var invalid=(string[])defaults.Clone(); invalid[2]="f1";Reject(delegate{ParseKeys(invalid);},"duplicate");invalid[2]="0";Reject(delegate{ParseKeys(invalid);},"invalid");
+        keyText[3]="K";ApplyKeys();Check(Key(3)=="K" && keySetting.Value.Contains("K"),"config");
+        string a=Path.Combine(SaveDir,Slot(0)),b=Path.Combine(SaveDir,Slot(1)),c=Path.Combine(SaveDir,"CommonArchive_new0.sav");
+        File.WriteAllText(a,"A"); File.WriteAllText(b,"B");File.WriteAllText(b+".bak","old"); File.WriteAllText(c,"C"); File.WriteAllText(Path.Combine(SaveDir,"Player.log"),"log");
+        Shortcut(3);Shortcut(3);Check(Value(4)==999 && Value(6)==999 && Value(0)==1360,"F2 repeat");
+        Check(backups.Count==1 && Verify(backups[0]).Count==4,"automatic");
+        DauSys.upset=true;DauSys.Instan.nature[0]=10081;Shortcut(4);Shortcut(4);Check(Value(0)==9999 && Value(3)==9999,"F3 repeat");
+        for(int i=0;i<16;i++){Exact(i,78);Check(Value(i)==78,"stat "+i);}
+        Exact(8,999);Check(status.Contains("目标") && Value(8)==100,"game cap");
+        Reject(delegate{ReadNumber("-1");},"negative");
+        Reject(delegate{ReadNumber("9999999999999");},"overflow");
+        Reject(delegate{SetTurn(73);},"turn limit");
+        SetTurn(20);Check(GetTurn()==20,"turn");
+        ToggleSpeed();Check(Time.timeScale==2,"speed");StopLive();Check(Time.timeScale==1,"restore speed");
+        Person p=cfg.people[0];SetFavor(p,900);Check(p.favor==900,"NPC");ResetNpcGift(p);Check(p.sendGiftBools.Length==2,"gifts");
+        var e=Entries()[0];int n=CountOf(e);SetCount(e,6);SetCount(e,11);UndoItem(e);Check(CountOf(e)==6,"undo");UndoItem(e);Check(CountOf(e)==n,"undo again");
+        SetCount(e,12);ItemSys.AddItem(e.id,1,false,false);Reject(delegate{UndoItem(e);},"stale undo");
+        Entry furniture=Entries().First(x=>x.Furniture);
+        SetCount(furniture,999);SetCount(furniture,14);Check(ItemSys.Instan.ownFurnitures.Count==1,"unique furniture");
+        UndoItem(furniture);Check(CountOf(furniture)==0,"remove furniture");
+        category=15;var found=Results();Check(found.Count>8 && found.All(x=>x.type==15),"category");
+        Batch(found,99,false);Check(found.All(x=>CountOf(x)==99),"all pages");
+        category=3;query="测试花朵";Check(Results().Count>=1,"search");
+        ItemSys.fail=e.id;Reject(delegate{Batch(new List<Entry>{e},6,true);},"count failure");Check(status.Contains("异常 1"),"failure count");ItemSys.fail=-1;
+        CookingMax();Check(ItemSys.Instan.ownRecipes.SequenceEqual(new[]{17}),"recipe");
+        string saved=Backup("fixture");Reject(delegate{EditSlot(0,0,false);},"self copy");
+        EditSlot(0,1,false);Check(File.ReadAllText(b)=="A" && !File.Exists(b+".bak") && File.ReadAllText(c)=="C","copy");
+        File.WriteAllText(a+".bak","new");EditSlot(0,1,false);Check(File.ReadAllText(b+".bak")=="new","copy pair");
+        EditSlot(0,0,true);Check(!File.Exists(a) && !File.Exists(a+".bak") && File.ReadAllText(c)=="C","delete");
+        Restore(saved);Check(File.ReadAllText(a)=="A" && File.ReadAllText(b)=="B" && File.ReadAllText(b+".bak")=="old","restore");
+        string last=Path.Combine(SaveDir,Slot(23)), extra=Path.Combine(SaveDir,Slot(8));
+        File.WriteAllText(last,"23");File.WriteAllText(last+".bak","23bak");
+        File.WriteAllText(extra,"8");
+        string wide=Backup("24slots");
+        Check(Verify(wide).Count==7 && slots[23]!="空槽","wide backup");
+        File.WriteAllText(Path.Combine(saved,"manifest.txt"),Manifest(State(saved)));
+        Restore(saved);
+        Check(File.ReadAllText(last)=="23" && File.ReadAllText(extra)=="8","preserve when restoring v1.0.0");
+        EditSlot(23,8,false);
+        Check(File.ReadAllText(extra)=="23" && File.ReadAllText(extra+".bak")=="23bak","copy across pages");
+        EditSlot(23,23,true); Check(!File.Exists(last) && !File.Exists(last+".bak"),"delete last");
+        Restore(wide);Check(File.ReadAllText(last)=="23" && File.ReadAllText(extra)=="8" && !File.Exists(extra+".bak"),"restore wide");
+        Check(Enumerable.Range(0,24).All(i=>ValidFile(Slot(i)) && ValidFile(Slot(i)+".bak")),"all names");
+        Check(!ValidFile("ArchiveSave_new24.sav") && !ValidFile("ArchiveSave8.sav") && !ValidFile("ArchiveSave_new01.sav"),"names outside scope");
+        Reject(delegate{Slot(24);},"invalid slot");
+        File.WriteAllText(Path.Combine(saved,Slot(0)),"bad");Reject(delegate{Restore(saved);},"integrity");
+        Check(File.ReadAllText(a)=="A","preserved");
+        string good=Backup("rollback");
+        var edits=new Dictionary<string,string>{{Slot(0),Path.Combine(good,Slot(1))},{Slot(1),Path.Combine(good,Slot(0))}};
+        Reject(delegate{Transaction(good,edits,new Dictionary<string,string>{{Slot(0),Digest(b)},{Slot(1),"bad"}});},"transaction");
+        Check(File.ReadAllText(a)=="A" && File.ReadAllText(b)=="B","rolled back");
+        Check(!ValidFile("../ArchiveSave_new1.sav") && !ValidFile("CommonArchive_new1.sav") && !ValidFile("player.log"),"allowlist");
+        Check(File.ReadAllText(Path.Combine(SaveDir,"Player.log"))=="log","unrelated");
+        ItemSys.Instan=new ItemSys(); Refresh();Check(undo.Count==0 && !protectedOnce,"switch");
+        Console.WriteLine(tests+" assertions passed");
+    }
+    static int Main(){try {new Plugin().Tests();return 0;}catch(Exception e){Console.WriteLine(e);return 1;}}
+
+
+
+
+ }
+}

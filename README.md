@@ -1,94 +1,73 @@
-# VolcanoCheat · 火山的女儿 内部修改器
+# 火山的女儿 · VolcanoCheat
 
-一个 BepInEx 5 插件：不扫内存、不改游戏文件，直接调用《火山的女儿》运行时对象与公开方法，改完即生效、随存档保存。
+《火山的女儿》单机修改器，适用于 Windows x64、游戏 2.03.10（Mono）和 BepInEx 5.4.23.3 x64。按 **F1** 开关面板，**F8** 打开物品页，**F9** 打开好感页。
 
-游戏版本：v2.03.10（Mono x64）
-依赖：BepInEx 5.4.23.3 x64
+**[下载 v1.0.1 完整包](https://github.com/lawrenceujgk80-sketch/VolcanoCheat/releases/download/v1.0.1/VolcanoCheat_v1.0.1.zip)** · [单独下载 DLL](https://github.com/lawrenceujgk80-sketch/VolcanoCheat/releases/download/v1.0.1/VolcanoCheat.dll) · [更新说明](CHANGELOG.md) · [历史版本](https://github.com/lawrenceujgk80-sketch/VolcanoCheat/releases)
 
-![screenshot](docs/screenshot.png)
+> 非官方插件，仅供个人单机使用。请先备份存档，阅读[免责声明](#免责声明)。复制、删除或恢复存档后请直接重启游戏。
 
-## 安装
+| 养成 | 物品 |
+| --- | --- |
+| ![养成](docs/growth.png) | ![物品](docs/items.png) |
+| **好感** | **存档** |
+| ![好感](docs/friends.png) | ![存档](docs/saves.png) |
 
-1. 安装 [BepInEx 5.4.23.3 x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.3) 到游戏目录（`VolcanoPrincess.exe` 所在文件夹），先启动一次游戏让它生成 `BepInEx/` 再退出。
-2. 把 `VolcanoCheat.dll` 放进 `BepInEx/plugins/`。
-3. 启动游戏，读档后按 **F1** 打开面板。
+以上图片用示例数据离线绘制。解压完整包后打开 `docs/preview.html` 可查看八个界面状态。
 
-卸载：删掉 `BepInEx/plugins/VolcanoCheat.dll` 即可，游戏本体文件一个没动；不想要注入则再删掉 `winhttp.dll`、`doorstop_config.ini`、`.doorstop_version` 和 `BepInEx/` 整个文件夹。
+## 安装与回退
+
+1. 退出游戏，将整个存档目录复制到安全位置。Windows 默认位置为 `%USERPROFILE%\AppData\LocalLow\EggHatcher\VolcanoPrincess`。
+2. 已装 v0.8 时，先把原有 VolcanoCheat.dll 移到 BepInEx 目录之外留作回退。首次安装需先准备 [BepInEx 5.4.23.3 x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.3)，启动一次再退出。
+3. 只把压缩包内 `BepInEx/plugins/VolcanoCheat.dll` 放入游戏目录下同名位置。请勿把源码或第二份 DLL 一起丢入插件目录。
+4. 启动游戏，用 F1 切换面板，先在独立进度中试用。可查看 BepInEx\LogOutput.log 确认插件版本。游戏内数值有时需进行一次游戏操作才会刷新。
+5. 如需回退，退出游戏后移走新版 DLL，放回之前保存的旧版。切换 DLL 不会撤销已经保存的游戏改动。
 
 ## 使用
 
-进游戏读档后按 **F1** 开关面板。面板只有一个窗口，顶部四个标签页：
+- **养成**　点选属性卡，输入目标值后点「设为此值」，或使用增量按钮。「读取当前」会把当前数值填回输入框。目标值范围为 0 至 99,999,999，游戏可能进一步限制。
+- **物品**　按名称、编号、描述或分类搜索。顶部翻分类，下方翻物品。「翻倍」会把 0 变为 1。批量操作覆盖筛选结果的所有页，F7 始终作用于整个物品表。每种物品在本次会话中最多撤销 20 步，持有量已变化时会拒绝回写。
+- **家具**　仅区分是否拥有。加入可能触发属性奖励，移除不会回收奖励。已有重复记录会一起移除，重新获得只加一件。装备按背包数量处理，不自动替换当前装备。特殊物品可能触发成就或服装变化，数量撤销不能还原这些副作用。
+- **好感**　搜索角色后可单独修改好感、剧情、送礼记录。顶部的全员操作不受搜索限制。好感条以 999 为显示刻度。
+- **进阶**　功能均为实验性。战斗强化会累加，战斗补足只补到目标加成。综合强化涉及背包、剧情、成就、角色和真结局标记。结局选择会先修改属性，无法保证进入特定结局。回合跳转不会补跑剧情。加速、战斗补足和回合锁定需要手动关闭，隐藏面板不等于关闭这些效果。
+- **设置**　保存快捷键、面板缩放、加速倍率和来源及目标槽选择。配置位于 BepInEx\config\local.lead.vpcheat.cfg。输入键名后点「保存快捷键」。不支持组合键。拖动标题栏移动窗口，窗口按分辨率自动适配。
 
-| 标签 | 内容 |
-|---|---|
-| 总览 | 精确定值、四维/三维/资源行内 `+9/+99/+999/+9999/满`、快捷操作、解锁与剧情 |
-| 物品 | 搜索 + 35 个分类、逐项 `+1/+10/+100/+1000/+1万/-1万/复制/还原/清零`、批量设值 |
-| 好感度 | 52 位 NPC 的好感 / 关系等级，逐项加值、剧情全开、恋爱 9999、送礼重置 |
-| 风险功能 | 游戏加速、赛马必胜、回合控制、存档槽复制/删除、自定义热键等（见下） |
+| 默认键 | 用途 |
+| --- | --- |
+| F1 | 显示或隐藏 |
+| F2 / F3 | 三维设为 999 / 四维设为 9999 |
+| F4 | 金币增加 10 万 |
+| F5 | 金币增加 999999，行动力上限、心情、动力和灵感各增加 999 |
+| F6 | 天赋点增加 100 |
+| F7 | 确认后全物品增加 999，补齐家具并尝试解锁服装 |
+| F8 / F9 | 物品 / 好感 |
 
-默认热键：
+## 存档与恢复
 
-| 键 | 作用 |
-|---|---|
-| F1 | 开关面板 |
-| F8 | 切到「物品」页 |
-| F9 | 切到「好感度」页 |
-| F2 | 三维（武力/头脑/魅力）+999 |
-| F3 | 四维（体质/智力/情感/想象）→ 9999 |
-| F4 | 金币 +10 万 |
-| F5 | 资源全满 |
-| F6 | 天赋点 +100 |
-| F7 | 物品全满 |
+复制、删除和恢复仅在主菜单可用。请等待游戏写盘和云同步完成后操作。存档页可在三页之间切换，每页 8 个槽。恢复 v1.0.0 的旧备份时会保留 8 至 23 号槽。复制、删除和恢复只改磁盘文件。操作完成后直接退出并重启游戏，避免内存里的旧进度再次写盘。
 
-- 顶部右侧有缩放 `- 100% +`（0.6 ~ 1.2）和最右边的 `×`；`×` 只关面板，F1 可再开。
-- 窗口可拖标题栏移动，拖右下角小方块改大小（480×420 ~ 1400×1040）。
-- 改完去游戏里做一个动作（上课、买东西、做早操之类），左下角面板和顶部数值才会重画。
-
-## 风险功能页
-
-- **游戏加速**：开关 + 1.5x / 2x / 3x（`Time.timeScale`），关掉恢复 1x。
-- **赛马必胜**：开关，每 2 秒把马匹的 `raceWin[]` 写满。
-- **回合控制**：开关；回合 ±1、跳到指定回合、锁定当前回合。`DataSys.turn` 会同步顶部时间 UI。
-- **存档槽**：选源槽 / 目标槽（0~7），复制或删除 `ArchiveSave_newN.sav` + `CommonArchive_newN.sav`，重启游戏后生效。
-- **自定义热键**：9 个动作的按键名可改，填完点「应用热键」生效；关掉用回默认。
-- **年龄/学年跳转**：`Constant.stage1Turn / stageTurn`。
-- **指定结局**：调 `EndingSys.Instan.ChooseEnding`。
-- **战斗实时修改**：开关，每 1 秒把战斗属性写满。
-
-> 风险功能会影响剧情推进，先用「存档备份」或自己复制好存档。
-
-## 已知限制
-
-- 物品全满里有一小部分特殊/装备类道具 `AddItem` 会抛异常，加不进去（约 76 种）。
-- 物品分类名是手工对照起的，个别可能不贴切。
-- 赛马必胜、战斗实时修改、跳到少年期后的剧情连贯性没有实机验证过；面板上都有对应开关，出了问题在游戏里动一下就能看出来。
-- 只对 2.03.10 验证过，别的版本可能找不到方法，状态栏会显示「没找到可用的重载」。
+- 备份保存在 BepInEx\plugins\VolcanoCheat\backups。每次生成独立文件夹和 SHA-256 校验清单，未自动清理。若要卸载或迁移，请先另存备份。
+- 新版只识别游戏存档根目录的 ArchiveSave_new0 至 23、ArchiveSave0 至 7、CommonArchive_new0 和 CommonArchive0，以及各自的 .sav 和 .sav.bak 文件。不会备份游戏偏好、其他目录、日志或云端状态。
+- 本次加载首次修改前若发现已有存档，会自动备份。没有存档时不会凭空生成进度。复制和删除会先备份，操作范围仅为指定的新格式进度槽及其备用文件。公共档不随槽复制或删除。
+- 「校验并恢复」将全部受支持的存档恢复到该快照，包括公共档，快照之外的受支持文件会被移除。恢复前先备份现有文件，遇到写入异常会尝试回滚。断电、外部程序同时写盘或权限异常仍可能导致恢复不完整。
+- 备份只反映当时已落盘的进度。已触发的成就、游戏偏好和部分剧情标记可能无法通过恢复存档撤回。
 
 ## 编译
 
-源码在 `src/VolcanoCheat.cs`，只依赖 BepInEx 本体和游戏目录下的 `Managed` 程序集。用 .NET Framework 4.8 自带的 `csc.exe`（C# 5）编译：
+Windows PowerShell 中在解压目录运行以下命令，替换为本机游戏目录。
 
-```powershell
-$g='D:\SteamLibrary\steamapps\common\VolcanoPrincess'
-$m="$g\VolcanoPrincess_Data\Managed"
-$core='D:\Deepseek\mod\bepinex5\BepInEx\core'   # 改成你的 BepInEx 解压位置
-$csc='C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $csc /nologo /target:library /platform:x64 /optimize+ `
-  /out:out\VolcanoCheat.dll `
-  /r:"$core\BepInEx.dll" /r:"$m\netstandard.dll" `
-  /r:"$m\UnityEngine.CoreModule.dll" /r:"$m\UnityEngine.IMGUIModule.dll" `
-  /r:"$m\UnityEngine.InputLegacyModule.dll" /r:"$m\UnityEngine.TextRenderingModule.dll" /r:"$m\UnityEngine.dll" `
-  src\VolcanoCheat.cs
-```
+~~~powershell
+.\build.ps1 -GameDir "D:\Games\VolcanoPrincess"
+~~~
 
-`netstandard.dll` 那条引用必须加，缺了会报 `CS0012 类型“System.Object”在未引用的程序集中定义`。仓库根有一个 `build.ps1` 做同样的事。
+脚本从游戏路径加载依赖，只生成 out\VolcanoCheat.dll。自定义依赖位置可传入 -BepInExCore。压缩包不包含游戏程序集、运行框架或任何玩家存档。
 
-## 实现要点
+## 测试与限制
 
-- 全部走**反射**：`FindType("DauSys")` 在已加载程序集里找类型，`Instan` 取单例，`Call` 按方法名+参数匹配重载；不直接引用 `Assembly-CSharp.dll`，所以游戏小更新不会编译失败，只是运行时找不到方法会报在状态栏。
-- 数据写入主要走游戏自己的接口：`DauSys.AddNature / AddInAttri / AddMood / AddMotivation / AddInspiration / AddFame / AddTalentPoint`、`DataSys.AddCoin / AddEnergy / AddMaxEnergy`、`ItemSys.AddItem / AddFurniture`、`CollectSys.Instan.DoneAchievement` 等。
-- 物品页直接读 `ItemSys.ownItems`（`Dictionary<int,int>`）和 `ownFurnitures` 显示持有数；家具走实例方法 `ItemSys.AddFurniture(Item)`。
-- 好感度读 `DataSys.Instan.dataCfg.people` 里 `isNpc` 为真的 `Person`，写 `favor` 和 `relationLevel`。
+在 Windows x64 的《火山的女儿》2.03.10 和 BepInEx 5.4.23.3 上实测了插件加载、中文面板、F1 开关、主菜单限制、存档列表和手动备份，原存档文件校验值未变。75 项离线检查通过，覆盖跨页复制、旧备份兼容、校验失败及写入失败时的回滚。
+
+尚未用真实进度逐项验证属性、特殊物品、战斗、剧情、存档恢复或云同步。请先备份，进阶功能建议在独立进度中尝试。撤销数量或恢复存档可能无法撤回已触发的奖励、成就和游戏偏好。
+
+如需复核，请在 Windows PowerShell 中运行 `.\tests\test.ps1`。测试使用模拟对象，在 `out/` 中创建单独的测试目录，无需启动游戏。日志中预期出现的未读档提示和 injected 异常用于检查失败处理。
 
 ## 免责声明
 
